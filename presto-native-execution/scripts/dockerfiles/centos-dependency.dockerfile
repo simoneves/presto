@@ -26,6 +26,8 @@ ENV CC=/opt/rh/gcc-toolset-12/root/bin/gcc
 ENV CXX=/opt/rh/gcc-toolset-12/root/bin/g++
 ENV ARM_BUILD_TARGET=${ARM_BUILD_TARGET}
 ENV CUDA_VERSION=${CUDA_VERSION:-13.3}
+ENV RUSTUP_HOME=/usr/local/rustup
+ENV CARGO_HOME=/usr/local/cargo
 
 RUN mkdir -p /scripts /velox/scripts
 COPY scripts /scripts
@@ -49,7 +51,8 @@ RUN bash -c "mkdir build && \
                  install_adapters && \
                  install_clang_with_openmp && \
                  install_cuda ${CUDA_VERSION} && \
-                 install_ucx) && \
+                 install_ucx && \
+                 install_rust) && \
     rm -rf build"
 
 # Install sccache for optional S3-backed compile caching.
@@ -80,6 +83,9 @@ RUN set -eu && \
 
 # put CUDA binaries on the PATH
 ENV PATH=/usr/local/cuda/bin:${PATH}
+
+# put the Rust toolchain on the PATH
+ENV PATH=/usr/local/cargo/bin:${PATH}
 
 # configuration for nvidia-container-toolkit
 ENV NVIDIA_VISIBLE_DEVICES=all
